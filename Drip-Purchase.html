@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Choose Your Plan</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #4a7c59 0%, #6b8f71 50%, #4a7c59 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            width: 100%;
+            max-width: 400px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 15px 20px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header-icon { font-size: 24px; }
+        .header-text { font-size: 18px; font-weight: 600; color: #333; }
+        .header-time { margin-left: auto; font-size: 14px; color: #888; }
+        .plan-btn {
+            width: 100%; padding: 18px 20px; margin-bottom: 12px; border: none;
+            border-radius: 15px; background: #2a9df4; color: white;
+            font-size: 20px; font-weight: 600; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            gap: 12px; transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(42, 157, 244, 0.3);
+            touch-action: manipulation;
+        }
+        .plan-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(42, 157, 244, 0.4); }
+        .plan-btn:active { transform: translateY(0); }
+        .buy-icon {
+            background: #e63946; color: white; padding: 3px 8px;
+            border-radius: 4px; font-size: 11px; font-weight: bold;
+            letter-spacing: 1px; box-shadow: 0 2px 5px rgba(230, 57, 70, 0.4);
+        }
+        .back-btn {
+            width: 100%; padding: 18px 20px; border: none; border-radius: 15px;
+            background: #c45c4a; color: white; font-size: 18px; font-weight: 600;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            gap: 10px; margin-top: 5px; transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(196, 92, 74, 0.3);
+            touch-action: manipulation;
+        }
+        .back-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(196, 92, 74, 0.4); }
+        .back-icon { font-size: 22px; }
+        .contact-btn {
+            width: 100%; padding: 18px 20px; border: none; border-radius: 15px;
+            background: #6b21a8; color: white; font-size: 18px; font-weight: 600;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            gap: 10px; margin-top: 12px; transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(107, 33, 168, 0.3);
+            text-decoration: none;
+            touch-action: manipulation;
+        }
+        .contact-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(107, 33, 168, 0.4); }
+        .contact-icon { font-size: 22px; }
+
+        /* QR Modal */
+        .qr-overlay {
+            display: none; position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7);
+            z-index: 1000; justify-content: center; align-items: center;
+            padding: 20px;
+        }
+        .qr-overlay.active { display: flex; }
+        .qr-box {
+            background: white; border-radius: 20px; padding: 25px;
+            text-align: center; max-width: 350px; width: 100%;
+            animation: popIn 0.3s ease;
+        }
+        @keyframes popIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .qr-box h2 { color: #333; margin-bottom: 8px; font-size: 22px; }
+        .qr-box .amount { color: #2a9df4; font-size: 28px; font-weight: bold; margin-bottom: 10px; }
+        .qr-box img { width: 200px; height: 200px; border-radius: 10px; margin-bottom: 10px; }
+        .qr-box .upi-id { color: #666; font-size: 13px; margin-bottom: 12px; word-break: break-all; }
+
+        /* App Buttons Grid */
+        .apps-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin: 12px 0;
+        }
+        .app-btn {
+            border: none; border-radius: 12px; padding: 14px 5px;
+            font-size: 13px; font-weight: 700; cursor: pointer;
+            transition: all 0.2s; display: flex; flex-direction: column;
+            align-items: center; gap: 5px; color: white;
+            touch-action: manipulation;
+        }
+        .app-btn:active { transform: scale(0.95); }
+        .app-btn .app-icon { font-size: 24px; }
+        .phonepe-btn { background: #5f259f; box-shadow: 0 3px 10px rgba(95, 37, 159, 0.3); }
+        .phonepe-btn:hover { background: #4a1d7d; }
+        .gpay-btn { background: #1a73e8; box-shadow: 0 3px 10px rgba(26, 115, 232, 0.3); }
+        .gpay-btn:hover { background: #1557b0; }
+        .fampay-btn { background: #7c3aed; box-shadow: 0 3px 10px rgba(124, 58, 237, 0.3); }
+        .fampay-btn:hover { background: #6d28d9; }
+        .paytm-btn { background: #00baf2; box-shadow: 0 3px 10px rgba(0, 186, 242, 0.3); }
+        .paytm-btn:hover { background: #0095c7; }
+        .or-text { color: #888; font-size: 12px; margin: 8px 0; font-weight: 500; }
+
+        /* Buttons in modal */
+        .btn-group { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+        .close-btn {
+            background: #e63946; color: white; border: none; padding: 12px 40px;
+            border-radius: 25px; font-size: 16px; font-weight: 600; cursor: pointer;
+            transition: all 0.3s; touch-action: manipulation;
+        }
+        .close-btn:hover { background: #d62839; }
+
+        /* Timer Running Modal */
+        .timer-overlay {
+            display: none; position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%; background: rgba(0, 0, 0, 0.8);
+            z-index: 2000; justify-content: center; align-items: center;
+            padding: 20px;
+        }
+        .timer-overlay.active { display: flex; }
+        .timer-box2 {
+            background: white; border-radius: 20px; padding: 40px 30px;
+            text-align: center; max-width: 350px; width: 100%;
+            animation: popIn 0.3s ease;
+        }
+        .timer-box2 .big-timer {
+            font-size: 56px; font-weight: bold; color: #2a9df4;
+            margin: 20px 0; font-family: 'Courier New', monospace;
+        }
+        .timer-box2 p { color: #666; font-size: 16px; margin-bottom: 10px; }
+        .timer-box2 .processing {
+            display: flex; align-items: center; justify-content: center;
+            gap: 10px; margin-top: 15px;
+        }
+        .spinner {
+            width: 24px; height: 24px; border: 3px solid #2a9df4;
+            border-top: 3px solid transparent; border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Approval Modal */
+        .approval-overlay {
+            display: none; position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%; background: rgba(0, 0, 0, 0.8);
+            z-index: 3000; justify-content: center; align-items: center;
+            padding: 20px;
+        }
+        .approval-overlay.active { display: flex; }
+        .approval-box {
+            background: white; border-radius: 20px; padding: 35px 30px;
+            text-align: center; max-width: 380px; width: 100%;
+            animation: popIn 0.3s ease;
+        }
+        .approval-box .icon { font-size: 50px; margin-bottom: 15px; }
+        .approval-box h2 {
+            color: #333; font-size: 20px; font-weight: bold;
+            margin-bottom: 15px; text-transform: uppercase;
+        }
+        .approval-box .line {
+            width: 60px; height: 3px; background: #2a9df4;
+            margin: 0 auto 15px auto; border-radius: 2px;
+        }
+        .approval-box .wait-text {
+            color: #666; font-size: 16px; margin-bottom: 25px;
+            font-weight: 500;
+        }
+        .approval-box .send-btn {
+            background: #2a9df4; color: white; border: none;
+            padding: 16px 50px; border-radius: 30px;
+            font-size: 18px; font-weight: bold; cursor: pointer;
+            transition: all 0.3s; display: inline-flex;
+            align-items: center; justify-content: center; gap: 10px;
+            text-decoration: none; touch-action: manipulation;
+        }
+        .approval-box .send-btn:hover {
+            background: #1a8de4; transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(42, 157, 244, 0.4);
+        }
+
+        @media (max-width: 480px) {
+            .qr-box img { width: 170px; height: 170px; }
+            .plan-btn { font-size: 16px; padding: 15px; }
+            .header-text { font-size: 16px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <span class="header-icon">👉</span>
+            <span class="header-text">Choose Your Drip Key Days:</span>
+            <span class="header-time" id="currentTime">2:57 PM</span>
+        </div>
+
+        <button class="plan-btn" onclick="generateQR(65, '1 DAY')">
+            <span class="buy-icon">BUY</span>
+            <span>1 DAYS • ₹65</span>
+        </button>
+        <button class="plan-btn" onclick="generateQR(180, '7 DAYS')">
+            <span class="buy-icon">BUY</span>
+            <span>7 DAYS • ₹180</span>
+        </button>
+        <button class="plan-btn" onclick="generateQR(400, '30 DAYS')">
+            <span class="buy-icon">BUY</span>
+            <span>30 DAYS • ₹400</span>
+        </button>
+        <button class="back-btn" onclick="goBack()">
+            <span class="back-icon">↩️</span>
+            <span>BACK</span>
+        </button>
+        <a href="tg://openmessage?user_id=7229517038" class="contact-btn" onclick="return openOwnerContact()">
+            <span class="contact-icon">👤</span>
+            <span>OWNER CONTACT</span>
+        </a>
+    </div>
+
+    <!-- QR Code Modal -->
+    <div class="qr-overlay" id="qrOverlay">
+        <div class="qr-box">
+            <h2>Scan to Pay</h2>
+            <div class="amount" id="qrAmount">₹80</div>
+            <img id="qrImage" src="" alt="UPI QR Code">
+            <div class="upi-id">UPI ID: 8750673645@fam</div>
+
+            <div class="or-text">OR PAY WITH APP</div>
+            <div class="apps-grid">
+                <button class="app-btn phonepe-btn" onclick="openApp('phonepe')">
+                    <span class="app-icon">📱</span>
+                    <span>PhonePe</span>
+                </button>
+                <button class="app-btn gpay-btn" onclick="openApp('gpay')">
+                    <span class="app-icon">💳</span>
+                    <span>GPay</span>
+                </button>
+                <button class="app-btn paytm-btn" onclick="openApp('paytm')">
+                    <span class="app-icon">💰</span>
+                    <span>Paytm</span>
+                </button>
+                <button class="app-btn fampay-btn" onclick="openApp('fampay')">
+                    <span class="app-icon">💜</span>
+                    <span>FamPay</span>
+                </button>
+            </div>
+
+            <div class="btn-group">
+                <button class="close-btn" onclick="closeQR()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Timer Running Modal -->
+    <div class="timer-overlay" id="timerOverlay">
+        <div class="timer-box2">
+            <div class="icon">⏱️</div>
+            <h2>Payment Processing</h2>
+            <p>Please complete the payment and wait...</p>
+            <div class="big-timer" id="bigTimer">01:30</div>
+            <div class="processing">
+                <div class="spinner"></div>
+                <span style="color:#2a9df4; font-weight:600;">Processing...</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Approval Modal -->
+    <div class="approval-overlay" id="approvalOverlay">
+        <div class="approval-box">
+            <div class="icon">📸</div>
+            <h2>SEND SCREENSHOT TO OWNER</h2>
+            <div class="line"></div>
+            <div class="wait-text">WAIT FOR OWNER APPROVAL</div>
+            <a href="tg://openmessage?user_id=7229517038" class="send-btn">
+                📤 SEND
+            </a>
+        </div>
+    </div>
+
+    <script>
+        function updateTime() {
+            const now = new Date();
+            let hours = now.getHours();
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            hours = hours % 12;
+            hours = hours ? hours : 12;
+            document.getElementById('currentTime').textContent = hours + ':' + minutes + ' ' + ampm;
+        }
+        updateTime();
+        setInterval(updateTime, 60000);
+
+        let timerInterval;
+        let currentQRUrl = '';
+        let currentAmount = 0;
+        let currentUPILink = '';
+        let currentPlan = '';
+
+        function generateQR(amount, plan) {
+            currentAmount = amount;
+            currentPlan = plan;
+            const upiId = '8750673645@fam';
+            const name = 'Plan Purchase';
+            const upiLink = 'upi://pay?pa=' + encodeURIComponent(upiId) 
+                + '&pn=' + encodeURIComponent(name) 
+                + '&am=' + amount 
+                + '&cu=INR' 
+                + '&tn=' + encodeURIComponent(plan + ' Plan');
+            const qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=' + encodeURIComponent(upiLink);
+
+            currentUPILink = upiLink;
+            currentQRUrl = qrUrl;
+            document.getElementById('qrAmount').textContent = '₹' + amount;
+            document.getElementById('qrImage').src = qrUrl;
+            document.getElementById('qrOverlay').classList.add('active');
+        }
+
+        function openApp(appName) {
+            if (!currentUPILink) return;
+
+            var upiId = '8750673645@fam';
+            var name = 'Plan Purchase';
+            var planText = currentPlan + ' Plan';
+            var amount = currentAmount;
+
+            // Build fresh UPI link with current amount
+            var freshLink = 'upi://pay?pa=' + encodeURIComponent(upiId) 
+                + '&pn=' + encodeURIComponent(name) 
+                + '&am=' + amount 
+                + '&cu=INR' 
+                + '&tn=' + encodeURIComponent(planText);
+
+            var link = freshLink;
+            var isAndroid = /Android/i.test(navigator.userAgent);
+
+            if (isAndroid) {
+                var packages = {
+                    'phonepe': 'com.phonepe.app',
+                    'gpay': 'com.google.android.apps.nbu.paisa.user',
+                    'paytm': 'net.one97.paytm',
+                    'fampay': 'com.fampay.app'
+                };
+                if (packages[appName]) {
+                    link = 'intent://pay?pa=' + encodeURIComponent(upiId) 
+                        + '&pn=' + encodeURIComponent(name)
+                        + '&am=' + amount 
+                        + '&cu=INR'
+                        + '&tn=' + encodeURIComponent(planText)
+                        + '#Intent;scheme=upi;package=' + packages[appName] + ';end';
+                }
+            }
+
+            // Try multiple methods to open app
+            var iframe = document.createElement('iframe');
+            iframe.style.display = 'none';
+            document.body.appendChild(iframe);
+            try { iframe.contentWindow.location.href = link; } catch(e) {}
+
+            setTimeout(function() {
+                document.body.removeChild(iframe);
+                window.location.href = link;
+            }, 300);
+
+            setTimeout(function() {
+                var w = window.open(link, '_blank');
+                if (w) w.focus();
+            }, 600);
+        }
+
+        function startTimer(seconds) {
+            clearInterval(timerInterval);
+            let remaining = seconds;
+            updateBigTimer(remaining);
+            timerInterval = setInterval(function() {
+                remaining--;
+                updateBigTimer(remaining);
+                if (remaining <= 0) {
+                    clearInterval(timerInterval);
+                    document.getElementById('timerOverlay').classList.remove('active');
+                    document.getElementById('approvalOverlay').classList.add('active');
+                }
+            }, 1000);
+        }
+
+        function updateBigTimer(seconds) {
+            var mins = Math.floor(seconds / 60).toString().padStart(2, '0');
+            var secs = (seconds % 60).toString().padStart(2, '0');
+            document.getElementById('bigTimer').textContent = mins + ':' + secs;
+        }
+
+        function openOwnerContact() {
+            window.location.href = 'tg://openmessage?user_id=7229517038';
+            setTimeout(function() {
+                window.open('https://t.me/user?id=7229517038', '_blank');
+            }, 500);
+            return false;
+        }
+
+        function closeQR() {
+            clearInterval(timerInterval);
+            document.getElementById('qrOverlay').classList.remove('active');
+            document.getElementById('timerOverlay').classList.remove('active');
+            document.getElementById('approvalOverlay').classList.remove('active');
+        }
+
+        function goBack() {
+            window.history.back();
+        }
+
+        document.getElementById('qrOverlay').addEventListener('click', function(e) {
+            if (e.target === this) closeQR();
+        });
+        document.getElementById('timerOverlay').addEventListener('click', function(e) {
+            if (e.target === this) closeQR();
+        });
+        document.getElementById('approvalOverlay').addEventListener('click', function(e) {
+            if (e.target === this) closeQR();
+        });
+    </script>
+</body>
+</html>
